@@ -12,6 +12,8 @@ from backtester.live import LiveGuard, MemorySettings, decisions, promotions
 from backtester.report import span
 from fakehermes import stage_night, stage_story
 
+pytestmark = pytest.mark.usefixtures("relative_cli_clock")
+
 POLICIES = Path(__file__).resolve().parent.parent / "policies"
 NAIVE, REFINED = POLICIES / "naive.yaml", POLICIES / "refined.yaml"
 

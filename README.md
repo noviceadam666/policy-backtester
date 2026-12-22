@@ -392,6 +392,16 @@ uv pip install --python .venv/bin/python -r requirements-dev.txt
 .venv/bin/python -m pytest
 ```
 
+The default suite keeps the relative-window tests independent of the calendar. To measure the
+100,000-call synthetic replay separately, run
+
+```bash
+.venv/bin/python -m pytest -m benchmark -s
+```
+
+The benchmark checks the replay count and reports elapsed time, not a pass/fail speed threshold.
+Compare elapsed times on the same machine and under similar load.
+
 `tests/test_hermes_e2e.py` runs through a local Hermes install's real plugin manager, its real
 `pre_tool_call` dispatch and its validator, and skips without one. All test and demo data is synthetic; the
 demo story lives in `fixtures/story.json`.

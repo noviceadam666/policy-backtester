@@ -69,6 +69,9 @@ def backtest(home, *argv):
 @needs_hermes
 def test_the_story_through_the_real_plugin_manager(plugin_home, fleet):
     profile = fleet.profile("demo")
+    # The plugin runs in a separate process whose CLI clock is not frozen.
+    # This test intentionally exercises the default (real) 30-day window.
+    profile.clock = time.time() - 86400
     stage_story(profile)
     state = hashlib.sha256(profile.db_path.read_bytes()).hexdigest()
     naive, refined = REPO / "policies" / "naive.yaml", REPO / "policies" / "refined.yaml"

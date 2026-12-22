@@ -10,6 +10,8 @@ from backtester.cli import BREAKS_EXIT, dispatch, setup_parser
 from backtester.paths import shown
 from fakehermes import stage_story
 
+pytestmark = pytest.mark.usefixtures("relative_cli_clock")
+
 POLICIES = Path(__file__).resolve().parent.parent / "policies"
 
 
@@ -136,6 +138,18 @@ def test_bad_policy_and_bad_time_exit_nonzero(staged, tmp_path, capsys):
 def test_since_all_replays_everything(staged, capsys):
     assert run_cli(staged, "run", str(POLICIES / "naive.yaml"), "--since", "all") == 0
     assert "Replayed 22 calls" in capsys.readouterr().out
+
+
+def test_default_window_excludes_stale_calls(fleet, relative_cli_clock, capsys):
+    profile = fleet.profile("demo")
+    sid = profile.session()
+    profile.call(sid, "terminal", {"command": "echo recent"}, ts=relative_cli_clock - 86400)
+    profile.call(sid, "terminal", {"command": "echo stale"}, ts=relative_cli_clock - 31 * 86400)
+
+    assert run_cli(fleet, "run", "naive") == 0
+    assert "Replayed 1 call" in capsys.readouterr().out
+    assert run_cli(fleet, "run", "naive", "--since", "all") == 0
+    assert "Replayed 2 calls" in capsys.readouterr().out
 
 
 def test_bundled_policies_work_from_anywhere(staged, tmp_path, monkeypatch, capsys):

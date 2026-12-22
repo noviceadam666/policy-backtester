@@ -166,7 +166,8 @@ def test_time_window_and_profile_filters(story):
     assert run_backtest(index, NAIVE, until=T0).calls_replayed == 0
 
 
-def test_replaying_large_history_takes_seconds(fleet):
+@pytest.mark.benchmark
+def test_replays_every_call_in_large_history(fleet, record_property):
     import time
 
     index = open_index(fleet.index)
@@ -181,7 +182,8 @@ def test_replaying_large_history_takes_seconds(fleet):
     elapsed = time.perf_counter() - started
     index.close()
     assert result.calls_replayed == 100_000
-    assert elapsed < 15
+    record_property("replay_seconds", elapsed)
+    print(f"100,000 tool calls replayed in {elapsed:.2f}s")
 
 
 def test_only_calls_after_a_first_stop_are_marked_as_upper_bounds(story):

@@ -18,6 +18,8 @@ from backtester.suggest import exact_pattern, load_proposal, proposed_yaml, sugg
 from fakehermes import stage_story
 from test_evaluator import GOLDEN
 
+pytestmark = pytest.mark.usefixtures("relative_cli_clock")
+
 POLICIES = Path(__file__).resolve().parent.parent / "policies"
 NAIVE = load_policy(POLICIES / "naive.yaml")
 REFINED = load_policy(POLICIES / "refined.yaml")
